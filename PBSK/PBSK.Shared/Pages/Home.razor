@@ -10,6 +10,7 @@
         <button class="btn btn-success mx-4" @onclick="OpenPlayerNameEntry">Player Name Entry</button>
         <button class="btn btn-success mx-4" @onclick="OpenSavedNames">Saved Names</button>
         <button class="btn btn-success mx-4" @onclick="OpenMatchHistory">Match History</button>
+        <button class="btn btn-success mx-4" @onclick="OpenControlsHelp">Controls</button>
     </div>
 
     @if (isMatchSettingsOpen)
@@ -25,13 +26,39 @@
                         <div class="row d-flex align-items-center flex-column">
                             <label>Games Go To <InputNumber @bind-value="playTill" /></label>
                             <label class="form-check-label">
-                                <input class="form-check-input" type="checkbox" @bind-value="winBy" />
+                                <input class="form-check-input" type="checkbox" @bind="winBy" />
                                 Win by 2
                             </label>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" @onclick="CloseMatchSettings">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-backdrop fade show"></div>
+    }
+    @if (isControlsHelpOpen)
+    {
+        <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="controlsHelpTitle">
+            <div class="modal-dialog controls-help-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="controlsHelpTitle">Controls</h5>
+                        <button type="button" class="btn-close" aria-label="Close" @onclick="CloseControlsHelp"></button>
+                    </div>
+                    <div class="modal-body">
+                        <ul class="controls-help-list">
+                            <li><strong>Arrow Up</strong> - Increase the serving team's score.</li>
+                            <li><strong>Arrow Down</strong> - Decrease the serving team's score.</li>
+                            <li><strong>Arrow Right</strong> - Advance to the next server.</li>
+                            <li><strong>Arrow Left</strong> - Go back to the last server in history.</li>
+                            <li><strong>Spacebar</strong> - Speak the current score.</li>
+                        </ul>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" @onclick="CloseControlsHelp">Close</button>
                     </div>
                 </div>
             </div>
@@ -230,6 +257,7 @@
     private bool isPlayerNameEntryOpen;
     private bool isSavedNamesOpen;
     private bool isMatchHistoryOpen;
+    private bool isControlsHelpOpen;
     private List<string> SavedPlayerNames = new List<string>();
     private List<MatchHistoryEntry> MatchHistory = new List<MatchHistoryEntry>();
     private Team sTeam = new Team { Name = "South Team", Score = 0 };
@@ -301,6 +329,16 @@
     private void CloseMatchHistory()
     {
         isMatchHistoryOpen = false;
+    }
+
+    private void OpenControlsHelp()
+    {
+        isControlsHelpOpen = true;
+    }
+
+    private void CloseControlsHelp()
+    {
+        isControlsHelpOpen = false;
     }
 
     private async Task RemoveSavedName(string name)
@@ -503,6 +541,11 @@
             setHasBeenWon = true;
             await AnnounceSetWinner(servingTeamModel);
             return;
+        }
+
+        if (amount > 0 && servingTeamModel.Score == 5 && servingTeamModel.Score < GetOtherTeam(servingTeamModel).Score)
+        {
+            await Speak($"Now {servingTeamModel.Name}] are at respectable");
         }
 
         if (servingTeamModel.Score >= 1 && !servingTeamModel.HasReachedOne)
